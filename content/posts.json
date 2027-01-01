@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "why-i-built-my-own-blog",
+    "title": "为什么我没有直接套一个博客主题",
+    "date": "2027-01-01",
+    "category": "技术手记",
+    "tags": [
+      "建站",
+      "设计",
+      "前端"
+    ],
+    "excerpt": "搭建这个博客之前，我把 GitHub 上主流的个人博客项目翻了一遍：Fuwari、Firefly、Butterfly、Stack、PaperMod、Chirpy。它们都很好，但最后我还是决定自己写一个。",
+    "cover": "sun",
+    "featured": false,
+    "readTime": 3,
+    "words": 862,
+    "source": "content/posts/2027-01-01-why-i-built-my-own-blog.md"
+  },
+  {
+    "slug": "testpilot-real-testing-loop",
+    "title": "我正在把 Agent 塞进一条真正的测试流水线",
+    "date": "2026-12-30",
+    "category": "技术手记",
+    "tags": [
+      "TestPilot",
+      "AI Agent",
+      "测试平台",
+      "工程实践"
+    ],
+    "excerpt": "一个能生成用例、能调用接口、还能写报告的 Agent Demo 并不难。难的是让它像一套真正的测试平台那样，可配置、可追踪、可复核、可重跑。",
+    "cover": "signal",
+    "featured": true,
+    "readTime": 4,
+    "words": 1012,
+    "source": "content/posts/2026-12-30-testpilot-real-testing-loop.md"
+  },
+  {
+    "slug": "tcp-ip-subnet-review",
+    "title": "把 TCP/IP 从“背过”变成“想通”：一次子网划分的复盘",
+    "date": "2026-12-18",
+    "category": "技术手记",
+    "tags": [
+      "计算机网络",
+      "TCP/IP",
+      "408"
+    ],
+    "excerpt": "子网划分最容易出现的情况，是公式背得很熟，题目换个问法就不会。这次我把 /28、块大小、广播地址和逐跳转发放在一起，重新捋了一遍。",
+    "cover": "grid",
+    "featured": false,
+    "readTime": 4,
+    "words": 864,
+    "source": "content/posts/2026-12-18-tcp-ip-subnet-review.md"
+  },
+  {
+    "slug": "qingdao-winter-slow-rhythm",
+    "title": "青岛的冬天，适合把节奏慢下来",
+    "date": "2026-12-06",
+    "category": "生活随笔",
+    "tags": [
+      "青岛",
+      "生活",
+      "随笔"
+    ],
+    "excerpt": "青岛的冬天不是一下子来的。风先到，海才慢慢变颜色。大三的很多事都在催人往前，但这座城市偶尔会提醒我，呼吸也可以算作行程的一部分。",
+    "cover": "tide",
+    "featured": false,
+    "readTime": 3,
+    "words": 670,
+    "source": "content/posts/2026-12-06-qingdao-winter-slow-rhythm.md"
+  },
+  {
+    "slug": "from-geophysics-to-cs",
+    "title": "从地球物理到计算机：一次不算叛逆的转专业",
+    "date": "2026-11-26",
+    "category": "成长路径",
+    "tags": [
+      "转专业",
+      "大学",
+      "选择"
+    ],
+    "excerpt": "转专业并没有让我变成另一个人。它只是把一个早就存在的倾向，说得更清楚了一点：比起解释世界原本是什么样，我更想动手做出一点新的东西。",
+    "cover": "orbit",
+    "featured": false,
+    "readTime": 3,
+    "words": 815,
+    "source": "content/posts/2026-11-26-from-geophysics-to-cs.md"
+  },
+  {
+    "slug": "why-i-write-things-down",
+    "title": "为什么我坚持把问题写下来",
+    "date": "2026-11-08",
+    "category": "成长路径",
+    "tags": [
+      "写作",
+      "学习方法",
+      "思考"
+    ],
+    "excerpt": "以前我以为写作是把想清楚的东西输出出来。后来才发现，很多时候是写的过程本身，在逼我把没想清楚的地方找出来。",
+    "cover": "ink",
+    "featured": false,
+    "readTime": 3,
+    "words": 724,
+    "source": "content/posts/2026-11-08-why-i-write-things-down.md"
+  },
+  {
+    "slug": "go-service-boundaries",
+    "title": "写完第一个 Go 服务之后，我开始在意“边界”",
+    "date": "2026-10-21",
+    "category": "技术手记",
+    "tags": [
+      "Go",
+      "后端",
+      "工程思维"
+    ],
+    "excerpt": "代码能跑起来只是开始。真正让我觉得“开始入门”的，是第一次认真考虑错误应该在哪里停下、context 应该传到哪一层、接口应该由谁来定义。",
+    "cover": "bridge",
+    "featured": false,
+    "readTime": 3,
+    "words": 858,
+    "source": "content/posts/2026-10-21-go-service-boundaries.md"
+  }
+]
