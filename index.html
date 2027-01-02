@@ -1389,7 +1389,361 @@
     .not-found p { margin: 10px auto 22px; color: var(--muted); font-size: 14px; max-width: 380px; }
 
     /* =========================================================
-       14. Reveal & responsive
+       14. Interactive layers: ink ambience, signal map, tilt & page wipe
+       ========================================================= */
+    .hero { isolation: isolate; }
+    .hero-ambient {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .hero-ambient__disc {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 390px;
+      height: 390px;
+      border-radius: 50%;
+      pointer-events: none;
+      background-image: radial-gradient(circle, var(--disc-color) 1.35px, transparent 1.85px);
+      background-size: 11px 11px;
+      -webkit-mask-image: radial-gradient(circle, #000 0 46%, transparent 73%);
+      mask-image: radial-gradient(circle, #000 0 46%, transparent 73%);
+      opacity: 0.44;
+      mix-blend-mode: multiply;
+      will-change: transform;
+    }
+    .hero-ambient__disc--blue {
+      --disc-color: #2353ff;
+      transform: translate3d(calc(var(--ax, 860px) - 195px), calc(var(--ay, 300px) - 195px), 0);
+    }
+    .hero-ambient__disc--coral {
+      --disc-color: #ff5a36;
+      opacity: 0.34;
+      transform: translate3d(calc(var(--ax, 860px) - 195px + 64px), calc(var(--ay, 300px) - 195px + 42px), 0);
+    }
+    html[data-theme="dark"] .hero-ambient__disc { mix-blend-mode: screen; opacity: 0.36; }
+    html[data-theme="dark"] .hero-ambient__disc--coral { opacity: 0.28; }
+
+    .ticker:hover .ticker__track { animation-play-state: paused; }
+
+    /* route wipe */
+    .page-wipe {
+      position: fixed;
+      inset: 0;
+      z-index: 800;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .page-wipe span {
+      display: block;
+      height: 100%;
+      background: var(--ink);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      will-change: transform;
+    }
+    .page-wipe span:nth-child(1) { background: #2353ff; }
+    .page-wipe span:nth-child(2) { background: #c9f25b; }
+    .page-wipe span:nth-child(3) { background: #ff5a36; }
+    .page-wipe span:nth-child(4) { background: var(--ink); }
+    .page-wipe.is-active { visibility: visible; }
+    .page-wipe.is-active span {
+      animation: wipeSweep 0.72s cubic-bezier(0.76, 0, 0.24, 1) both;
+      animation-delay: calc(var(--i, 0) * 24ms);
+    }
+    @keyframes wipeSweep {
+      0% { transform: scaleY(0); transform-origin: bottom; }
+      42% { transform: scaleY(1); transform-origin: bottom; }
+      43% { transform: scaleY(1); transform-origin: top; }
+      100% { transform: scaleY(0); transform-origin: top; }
+    }
+
+    /* interactive signal map */
+    .signal-section { padding-top: 18px; }
+    .signal-panel {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      padding: clamp(24px, 3.6vw, 44px);
+      border-radius: var(--radius-xl);
+      background: var(--panel);
+      color: var(--panel-ink);
+      box-shadow: var(--shadow);
+    }
+    .signal-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(560px circle at var(--sx, 76%) var(--sy, 18%), rgba(115, 144, 255, 0.24), transparent 64%),
+        radial-gradient(400px circle at 12% 100%, rgba(201, 242, 91, 0.08), transparent 70%);
+    }
+    .signal-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(246, 240, 228, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(246, 240, 228, 0.055) 1px, transparent 1px);
+      background-size: 44px 44px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.18));
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.18));
+    }
+    .signal-panel__head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .signal-panel .eyebrow { color: rgba(246, 240, 228, 0.55); }
+    .signal-panel h2 {
+      margin-top: 11px;
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 3.3vw, 46px);
+      line-height: 1.16;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      color: #f6f0e4;
+    }
+    .signal-panel h2 em {
+      font-family: var(--font-latin);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--lime);
+    }
+    .signal-filters { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 4px; }
+    .signal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border: 1px solid rgba(246, 240, 228, 0.18);
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(246, 240, 228, 0.72);
+      font-size: 12px;
+      line-height: 1.3;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease);
+    }
+    .signal-chip span { font-family: var(--font-mono); font-size: 9px; opacity: 0.65; }
+    .signal-chip:hover { border-color: rgba(246, 240, 228, 0.48); color: #f6f0e4; transform: translateY(-1px); }
+    .signal-chip.is-active { background: #f3eee3; border-color: #f3eee3; color: #15161a; }
+    .signal-panel__sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 16px 0 0;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: rgba(246, 240, 228, 0.46);
+      text-transform: uppercase;
+    }
+    .signal-live { display: inline-flex; align-items: center; gap: 7px; color: rgba(201, 242, 91, 0.86); }
+    .signal-swipe { display: none; }
+    .signal-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(201, 242, 91, 0.14); animation: liveBlink 2.2s ease-in-out infinite; }
+    @keyframes liveBlink { 0%, 100% { opacity: 0.45; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+    .signal-stage {
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin: 2px -8px 0;
+      padding: 0 8px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(246, 240, 228, 0.22) transparent;
+    }
+    .signal-stage::-webkit-scrollbar { height: 6px; }
+    .signal-stage::-webkit-scrollbar-thumb { background: rgba(246, 240, 228, 0.22); border-radius: 99px; }
+    .signal-svg { display: block; width: 100%; min-width: 860px; height: auto; overflow: visible; }
+    .signal-orbit { fill: none; stroke: rgba(246, 240, 228, 0.12); stroke-width: 1; stroke-dasharray: 2 8; }
+    .signal-orbit--inner { stroke: rgba(246, 240, 228, 0.07); stroke-dasharray: 1 7; }
+    .signal-core__halo { fill: rgba(246, 240, 228, 0.04); stroke: rgba(246, 240, 228, 0.18); stroke-width: 1; stroke-dasharray: 3 6; transform-box: view-box; transform-origin: center; animation: coreSpin 26s linear infinite; }
+    @keyframes coreSpin { to { transform: rotate(360deg); } }
+    .signal-core__circle { fill: #0e1016; stroke: rgba(246, 240, 228, 0.8); stroke-width: 1.2; }
+    .signal-core__text { font-family: var(--font-latin); font-style: italic; font-size: 21px; letter-spacing: -0.04em; fill: #f6f0e4; }
+    .signal-core__name { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.12em; fill: rgba(246, 240, 228, 0.45); }
+    .signal-edge {
+      fill: none;
+      stroke-width: 1.1;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      opacity: 0.36;
+      transition: opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+    .signal-edge.is-center { opacity: 0.58; }
+    .signal-edge.is-tech { stroke: #c9f25b; }
+    .signal-edge.is-growth { stroke: #ff8a66; }
+    .signal-edge.is-life { stroke: #7b96ff; }
+    .signal-panel.is-visible .signal-edge {
+      animation: signalDraw 1.1s var(--ease) both;
+      animation-delay: calc(120ms + var(--i, 0) * 70ms);
+    }
+    @keyframes signalDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    .signal-edge.is-hot { opacity: 1; stroke-width: 2.1; }
+    .signal-edge.is-dim { opacity: 0.05; }
+    .signal-hub { transition: opacity 0.25s ease; }
+    .signal-hub.is-tech { color: #c9f25b; }
+    .signal-hub.is-growth { color: #ff8a66; }
+    .signal-hub.is-life { color: #7b96ff; }
+    .signal-hub__dot { fill: currentColor; }
+    .signal-hub__label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; fill: rgba(246, 240, 228, 0.68); transition: fill 0.2s ease; }
+    .signal-hub.is-hot .signal-hub__label { fill: #ffffff; }
+    .signal-hub.is-dim { opacity: 0.15; }
+    .signal-node { cursor: pointer; transition: opacity 0.25s ease; }
+    .signal-node.is-tech { color: #c9f25b; }
+    .signal-node.is-growth { color: #ff8a66; }
+    .signal-node.is-life { color: #7b96ff; }
+    .signal-node__pulse { fill: none; stroke: currentColor; stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .signal-node__core { fill: currentColor; transform-box: fill-box; transform-origin: center; transition: transform 0.3s var(--ease), filter 0.25s ease; }
+    .signal-node__num { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: -0.02em; fill: #111319; pointer-events: none; }
+    .signal-node__label { font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; letter-spacing: 0.01em; fill: #f6f0e4; pointer-events: none; transition: fill 0.2s ease; }
+    .signal-node:hover .signal-node__core, .signal-node.is-hot .signal-node__core { transform: scale(1.28); filter: drop-shadow(0 0 10px rgba(246, 240, 228, 0.28)); }
+    .signal-node:hover .signal-node__label, .signal-node.is-hot .signal-node__label { fill: #ffffff; }
+    .signal-node.is-hot .signal-node__pulse { opacity: 0.9; animation: signalPulse 1.9s ease-out infinite; }
+    .signal-node:focus-visible { outline: none; }
+    .signal-node:focus-visible .signal-node__pulse { opacity: 1; stroke-width: 2; }
+    @keyframes signalPulse {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+    .signal-node.is-dim { opacity: 0.2; }
+    .signal-readout {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: 10px;
+      padding: 18px 20px;
+      border: 1px solid rgba(246, 240, 228, 0.14);
+      border-radius: 18px;
+      background: rgba(246, 240, 228, 0.055);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .signal-readout__copy { min-width: 0; }
+    .signal-readout__meta { display: flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; color: rgba(246, 240, 228, 0.55); text-transform: uppercase; }
+    .signal-readout__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(201, 242, 91, 0.14); flex-shrink: 0; }
+    .signal-readout__dot.is-growth { background: #ff8a66; box-shadow: 0 0 0 4px rgba(255, 138, 102, 0.14); }
+    .signal-readout__dot.is-life { background: #7b96ff; box-shadow: 0 0 0 4px rgba(123, 150, 255, 0.16); }
+    .signal-readout h3 { margin-top: 8px; font-family: var(--font-serif); font-size: clamp(20px, 2vw, 26px); line-height: 1.35; font-weight: 700; letter-spacing: -0.02em; color: #f6f0e4; }
+    .signal-readout p { margin-top: 6px; max-width: 790px; color: rgba(246, 240, 228, 0.62); font-size: 13px; line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .signal-readout__link { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; padding-bottom: 4px; color: #f6f0e4; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .signal-readout__link span { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: #f3eee3; color: #15161a; transition: transform 0.25s var(--ease), background-color 0.2s ease; }
+    .signal-readout__link:hover span { transform: rotate(45deg); background: var(--lime); }
+
+    /* tilt, glare and cover parallax */
+    .hero-card {
+      --hero-rot: 1.4deg;
+      transform-origin: 50% 55%;
+      transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) rotate(var(--hero-rot)) translateY(var(--tilt-lift, 0px));
+      transition: transform 0.55s var(--ease);
+      will-change: transform;
+    }
+    .hero__art:hover .hero-card { --hero-rot: 0.2deg; --tilt-lift: -4px; }
+    .hero-card.is-tilting { transition-duration: 0.08s; }
+    .hero-card__orb { translate: calc(var(--par-x, 0px) * 0.9) calc(var(--par-y, 0px) * 0.9); transition: translate 0.45s var(--ease); }
+    .hero-card__monogram { translate: calc(var(--par-x, 0px) * -0.35) calc(var(--par-y, 0px) * -0.35); transition: translate 0.45s var(--ease); }
+    .hero-card.is-tilting .hero-card__orb, .hero-card.is-tilting .hero-card__monogram { transition-duration: 0.08s; }
+    .js .feature-card.reveal.is-visible,
+    .js .post-card.reveal.is-visible,
+    .js .column-card.reveal.is-visible {
+      transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(var(--tilt-lift, 0px));
+      transition: transform 0.28s var(--ease), opacity 0.7s var(--ease), box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+      will-change: transform;
+    }
+    .js .feature-card.reveal.is-visible.is-tilting,
+    .js .post-card.reveal.is-visible.is-tilting,
+    .js .column-card.reveal.is-visible.is-tilting { transition: transform 0.08s ease-out, box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease; }
+    .feature-card:hover, .post-card:hover { --tilt-lift: -5px; }
+    .column-card:hover { --tilt-lift: -6px; }
+    .article-cover .pcover {
+      transform-origin: 50% 50%;
+      transform: perspective(1400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform 0.45s var(--ease);
+      will-change: transform;
+    }
+    .article-cover.is-tilting .pcover { transition-duration: 0.08s; }
+    .pcover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(300px circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.5), transparent 62%);
+      mix-blend-mode: soft-light;
+      opacity: var(--glare-o, 0);
+      transition: opacity 0.35s ease;
+    }
+    .pcover__shape { translate: var(--par-x, 0px) var(--par-y, 0px); transition: translate 0.45s var(--ease); }
+    .pcover__word { translate: calc(var(--par-x, 0px) * -0.3) calc(var(--par-y, 0px) * -0.3); transition: translate 0.45s var(--ease); }
+    .is-tilting .pcover__shape, .is-tilting .pcover__word { transition-duration: 0.08s; }
+
+    /* article reading dock */
+    .article-dock {
+      position: fixed;
+      right: clamp(14px, 2.4vw, 30px);
+      bottom: clamp(16px, 3vw, 30px);
+      z-index: 120;
+      width: 58px;
+      height: 58px;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(14px) scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.35s var(--ease), border-color 0.2s ease;
+    }
+    .article-dock.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+    .article-dock:hover { border-color: var(--blue); }
+    .article-dock svg { position: absolute; inset: 5px; width: calc(100% - 10px); height: calc(100% - 10px); transform: rotate(-90deg); pointer-events: none; }
+    .article-dock__track { fill: none; stroke: var(--line); stroke-width: 3; }
+    .article-dock__ring { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 125.66; stroke-dashoffset: 125.66; transition: stroke-dashoffset 0.12s linear; }
+    .article-dock__pct { position: relative; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: -0.03em; pointer-events: none; }
+
+    @media (max-width: 920px) {
+      .signal-panel__head { align-items: flex-start; flex-direction: column; }
+      .signal-readout { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .signal-readout__link { align-self: flex-start; }
+    }
+    @media (max-width: 760px) {
+      .hero-ambient { display: none; }
+      .signal-panel { padding: 22px 18px; border-radius: 26px; }
+      .signal-panel h2 { font-size: 30px; }
+      .signal-panel__sub { margin-top: 12px; font-size: 8.5px; }
+      .signal-hint { display: none; }
+      .signal-swipe { display: inline-flex; color: rgba(201, 242, 91, 0.86); letter-spacing: 0.08em; }
+      .signal-filters { gap: 6px; }
+      .signal-chip { padding: 7px 11px; font-size: 11px; }
+      .signal-stage { margin-inline: -18px; padding-inline: 18px; }
+      .signal-svg { min-width: 880px; }
+      .signal-readout { padding: 16px; border-radius: 16px; }
+      .article-dock { width: 52px; height: 52px; }
+    }
+
+    /* =========================================================
+       15. Reveal & responsive
        ========================================================= */
     .js .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
     .js .reveal.is-visible { opacity: 1; transform: none; }
@@ -1540,10 +1894,13 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
       .js .reveal { opacity: 1; transform: none; }
+      .hero-ambient, .page-wipe { display: none !important; }
+      .signal-edge { animation: none !important; stroke-dashoffset: 0 !important; }
+      .signal-node.is-hot .signal-node__pulse { animation: none !important; opacity: 0.7; }
     }
 
     @media print {
-      .site-header, .site-footer, .reading-progress, .article-aside, .article-toc, .toc-mobile, .site-footer, .search-modal, .toast { display: none !important; }
+      .site-header, .site-footer, .reading-progress, .article-aside, .article-toc, .toc-mobile, .site-footer, .search-modal, .toast, .page-wipe, .article-dock, .hero-ambient { display: none !important; }
       body { background: #fff; color: #000; }
       .article-layout { display: block; }
       .article-cover { display: none; }
@@ -1553,6 +1910,7 @@
 <body>
   <a class="skip-link" href="#main" data-skip-link>跳到正文</a>
   <div class="reading-progress" aria-hidden="true"><span id="readingProgressBar"></span></div>
+  <div class="page-wipe" id="pageWipe" aria-hidden="true"><span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span></div>
 
   <header class="site-header" id="siteHeader">
     <div class="container header__inner">
@@ -1750,6 +2108,18 @@
         '保持写作与好奇'
       ];
 
+      const SIGNAL_SHORT = {
+        'why-i-built-my-own-blog': '自建博客',
+        'testpilot-real-testing-loop': 'TestPilot',
+        'tcp-ip-subnet-review': '子网划分',
+        'qingdao-winter-slow-rhythm': '青岛冬天',
+        'from-geophysics-to-cs': '转专业',
+        'why-i-write-things-down': '坚持写作',
+        'go-service-boundaries': 'Go 边界'
+      };
+      const SIGNAL_CAT_CLASS = { '技术手记': 'tech', '生活随笔': 'life', '成长路径': 'growth' };
+      const SIGNAL_HUBS = { '技术手记': { x: 686, y: 160 }, '生活随笔': { x: 686, y: 300 }, '成长路径': { x: 320, y: 280 } };
+
       const state = {
         route: parseHash(),
         bookmarks: new Set(loadJSON(STORAGE.bookmarks, [])),
@@ -1763,7 +2133,9 @@
         searchOpen: false,
         toastTimer: null,
         saveTimer: null,
-        revealObserver: null
+        revealObserver: null,
+        wipeTimer: null,
+        heroRaf: null
       };
 
       /* =========================================================
@@ -2135,7 +2507,7 @@
       function postCard(post, index = 0) {
         const href = articleHref(post);
         const delay = Math.min(index % 3, 3);
-        return `<article class="post-card reveal" data-delay="${delay}">
+        return `<article class="post-card reveal" data-delay="${delay}" data-tilt data-tilt-strength="2">
           <a class="post-card__cover" href="${href}" aria-label="阅读《${escapeHtml(post.title)}》">${coverHTML(post)}</a>
           <div class="post-card__body">
             <div class="post-meta">
@@ -2167,6 +2539,116 @@
       }
 
       /* =========================================================
+         Interactive signal map (home)
+         ========================================================= */
+      function signalClass(category) {
+        return SIGNAL_CAT_CLASS[category] || 'tech';
+      }
+
+      function shortPostTitle(post) {
+        if (SIGNAL_SHORT[post.slug]) return SIGNAL_SHORT[post.slug];
+        const cleaned = String(post.title || '').replace(/[：:，,。.!！?？\s].*$/, '');
+        return cleaned.slice(0, 6) || '文章';
+      }
+
+      function renderSignalMap(posts, featured) {
+        const visible = posts.slice(0, 12);
+        if (!visible.length) return '';
+        const total = visible.length;
+        const cx = 580;
+        const cy = 220;
+        const rx = 440;
+        const ry = 155;
+        const counts = visible.reduce((acc, post) => {
+          acc[post.category] = (acc[post.category] || 0) + 1;
+          return acc;
+        }, {});
+        const nodes = visible.map((post, index) => {
+          const angle = ((-90 + (360 / total) * index) * Math.PI) / 180;
+          const x = Math.round((cx + rx * Math.cos(angle)) * 10) / 10;
+          const y = Math.round((cy + ry * Math.sin(angle)) * 10) / 10;
+          return { post, x, y, labelY: y < cy ? -28 : 38 };
+        });
+        const defaultPost = visible.find((post) => post.slug === featured.slug) || visible[0];
+        let edgeIndex = 0;
+        const centerEdges = Object.entries(SIGNAL_HUBS)
+          .filter(([category]) => counts[category])
+          .map(([category, hub]) => `<path class="signal-edge is-center is-${signalClass(category)}" data-cat="${escapeHtml(category)}" style="--i:${edgeIndex++}" pathLength="1" d="M ${cx} ${cy} L ${hub.x} ${hub.y}"></path>`)
+          .join('');
+        const hubEdges = nodes.map((node) => {
+          const hub = SIGNAL_HUBS[node.post.category] || { x: cx, y: cy };
+          const mx = (hub.x + node.x) / 2;
+          const my = (hub.y + node.y) / 2;
+          const qx = mx + (cx - mx) * 0.22;
+          const qy = my + (cy - my) * 0.22;
+          return `<path class="signal-edge is-${signalClass(node.post.category)}" data-cat="${escapeHtml(node.post.category)}" data-slug="${escapeHtml(node.post.slug)}" style="--i:${edgeIndex++}" pathLength="1" d="M ${hub.x} ${hub.y} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${node.x} ${node.y}"></path>`;
+        }).join('');
+        const hubsHTML = Object.entries(SIGNAL_HUBS)
+          .filter(([category]) => counts[category])
+          .map(([category, hub]) => `<g class="signal-hub is-${signalClass(category)}" data-cat="${escapeHtml(category)}" transform="translate(${hub.x} ${hub.y})">
+            <circle class="signal-hub__dot" r="6"></circle>
+            <text class="signal-hub__label" x="14" y="4">${escapeHtml(category)} · ${pad2(counts[category])}</text>
+          </g>`)
+          .join('');
+        const nodesHTML = nodes.map((node, index) => {
+          const cls = signalClass(node.post.category);
+          return `<a class="signal-node is-${cls}" href="${articleHref(node.post)}" data-signal-post="${escapeHtml(node.post.slug)}" data-cat="${escapeHtml(node.post.category)}" transform="translate(${node.x} ${node.y})" aria-label="阅读《${escapeHtml(node.post.title)}》">
+            <circle class="signal-node__pulse" r="20"></circle>
+            <circle class="signal-node__core" r="15"></circle>
+            <text class="signal-node__num" text-anchor="middle" y="3.5">${pad2(index + 1)}</text>
+            <text class="signal-node__label" text-anchor="middle" y="${node.labelY}">${escapeHtml(shortPostTitle(node.post))}</text>
+          </a>`;
+        }).join('');
+        const filterCategories = ['全部', ...categoryOrder(visible)];
+        const chipsHTML = filterCategories.map((category) => {
+          const count = category === '全部' ? total : counts[category] || 0;
+          const active = category === '全部';
+          return `<button type="button" class="signal-chip ${active ? 'is-active' : ''}" data-signal-filter="${escapeHtml(category)}" aria-pressed="${active}">${escapeHtml(category)} <span>${pad2(count)}</span></button>`;
+        }).join('');
+        return `<section class="section signal-section" aria-labelledby="signalTitle">
+          <div class="container">
+            <div class="signal-panel reveal" data-signal-panel data-default-slug="${escapeHtml(defaultPost.slug)}" data-all-default="${escapeHtml(defaultPost.slug)}" data-signal-filter="全部">
+              <div class="signal-panel__head">
+                <div>
+                  <p class="eyebrow">Live index · 写作信号图</p>
+                  <h2 id="signalTitle">把文章连成一张<br><em>会呼吸的星图。</em></h2>
+                </div>
+                <div class="signal-filters" role="group" aria-label="按专栏筛选星图">${chipsHTML}</div>
+              </div>
+              <div class="signal-panel__sub">
+                <span class="signal-hint">悬停或 Tab 聚焦节点预览 · 点击进入文章</span>
+                <span class="signal-swipe">← 左右滑动查看星图 · 轻点节点阅读 →</span>
+                <span class="signal-live"><i></i>LIVE GRAPH · ${pad2(total)} NODES</span>
+              </div>
+              <div class="signal-stage">
+                <svg class="signal-svg" viewBox="0 0 1160 440" role="img" aria-label="按专栏连接的文章星图，共 ${total} 个节点">
+                  <ellipse class="signal-orbit" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"></ellipse>
+                  <ellipse class="signal-orbit signal-orbit--inner" cx="${cx}" cy="${cy}" rx="${rx * 0.62}" ry="${ry * 0.62}"></ellipse>
+                  <circle class="signal-core__halo" cx="${cx}" cy="${cy}" r="42"></circle>
+                  <g class="signal-edges">${centerEdges}${hubEdges}</g>
+                  <g class="signal-hubs">${hubsHTML}</g>
+                  <g class="signal-core" transform="translate(${cx} ${cy})">
+                    <circle class="signal-core__circle" r="24"></circle>
+                    <text class="signal-core__text" text-anchor="middle" y="6">LX</text>
+                    <text class="signal-core__name" text-anchor="middle" y="42">LEINXBIT</text>
+                  </g>
+                  <g class="signal-nodes">${nodesHTML}</g>
+                </svg>
+              </div>
+              <div class="signal-readout" id="signalReadout">
+                <div class="signal-readout__copy">
+                  <div class="signal-readout__meta"><span class="signal-readout__dot is-${signalClass(defaultPost.category)}"></span><span id="signalReadoutMeta">${escapeHtml(defaultPost.category)} · ${escapeHtml(formatCardDate(defaultPost.date))} · ${escapeHtml(String(defaultPost.readTime))} MIN READ</span></div>
+                  <h3 id="signalReadoutTitle">${escapeHtml(defaultPost.title)}</h3>
+                  <p id="signalReadoutExcerpt">${escapeHtml(defaultPost.excerpt)}</p>
+                </div>
+                <a class="signal-readout__link" id="signalReadoutLink" href="${articleHref(defaultPost)}" aria-label="阅读《${escapeHtml(defaultPost.title)}》">阅读 <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+        </section>`;
+      }
+
+      /* =========================================================
          Views: home
          ========================================================= */
       function renderHome() {
@@ -2192,7 +2674,7 @@
             </a>`).join('')
           : '<p class="home-empty-note">更多文章正在路上。</p>';
 
-        const columnsHTML = COLUMNS.map((column) => `<a class="column-card ${column.className} reveal" href="${categoryHref(column.name)}" data-delay="${Number(column.num) - 1}">
+        const columnsHTML = COLUMNS.map((column) => `<a class="column-card ${column.className} reveal" href="${categoryHref(column.name)}" data-delay="${Number(column.num) - 1}" data-tilt data-tilt-strength="2.2">
           <div class="column-card__top">
             <span class="column-card__num">${column.num}</span>
             <span class="column-card__arrow"><span aria-hidden="true">↗</span></span>
@@ -2206,9 +2688,14 @@
 
         const notesHTML = NOW_ITEMS.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
         const gridHTML = gridPosts.map((post, index) => postCard(post, index)).join('');
+        const signalHTML = renderSignalMap(posts, featured);
 
         return `<div class="view home-view">
           <section class="hero">
+            <div class="hero-ambient" aria-hidden="true">
+              <span class="hero-ambient__disc hero-ambient__disc--blue"></span>
+              <span class="hero-ambient__disc hero-ambient__disc--coral"></span>
+            </div>
             <div class="container hero__grid">
               <div class="hero__copy">
                 <p class="eyebrow reveal">Personal notes · Qingdao · Since 2026</p>
@@ -2224,18 +2711,18 @@
                   <a class="btn btn--outline" href="#/about">认识我</a>
                 </div>
                 <div class="hero__stats reveal" data-delay="3">
-                  <div class="stat"><span class="stat__num">${pad2(posts.length)}</span><span class="stat__label">篇文章</span></div>
-                  <div class="stat"><span class="stat__num">${pad2(tagCount)}</span><span class="stat__label">个标签</span></div>
-                  <div class="stat"><span class="stat__num">${pad2(COLUMNS.length)}</span><span class="stat__label">个专栏</span></div>
+                  <div class="stat"><span class="stat__num" data-countup="${posts.length}">${pad2(posts.length)}</span><span class="stat__label">篇文章</span></div>
+                  <div class="stat"><span class="stat__num" data-countup="${tagCount}">${pad2(tagCount)}</span><span class="stat__label">个标签</span></div>
+                  <div class="stat"><span class="stat__num" data-countup="${COLUMNS.length}">${pad2(COLUMNS.length)}</span><span class="stat__label">个专栏</span></div>
                 </div>
               </div>
 
               <div class="hero__art reveal" data-delay="2" aria-label="LeinXbit 的个人名片">
-                <div class="hero-card">
+                <div class="hero-card" data-tilt data-tilt-strength="3.1">
                   <div class="hero-card__grid"></div>
                   <div class="hero-card__orb"></div>
                   <div class="hero-card__ring"></div>
-                  <div class="hero-card__top"><span>FIELD NOTES / 001</span><span>QINGDAO · 36°N</span></div>
+                  <div class="hero-card__top"><span>FIELD NOTES / 001</span><span data-clock>QINGDAO · 36°N</span></div>
                   <div class="hero-card__monogram" aria-hidden="true">L<span>X</span></div>
                   <div class="hero-card__stamp" aria-hidden="true">保持<br>好奇</div>
                   <div class="hero-card__vertical" aria-hidden="true">WRITE · BUILD · SHARE · LEINXBITS</div>
@@ -2287,7 +2774,7 @@
                 <a class="text-link" href="#/articles">全部文章 →</a>
               </div>
               <div class="featured-grid">
-                <article class="feature-card reveal">
+                <article class="feature-card reveal" data-tilt data-tilt-strength="1.8">
                   <a class="feature-card__cover" href="${featuredHref}" aria-label="阅读《${escapeHtml(featured.title)}》">${coverHTML(featured)}</a>
                   <div class="feature-card__body">
                     <div class="post-meta">
@@ -2311,6 +2798,8 @@
               </div>
             </div>
           </section>
+
+          ${signalHTML}
 
           <section class="section">
             <div class="container">
@@ -2555,7 +3044,7 @@
           </header>
 
           <div class="container">
-            <div class="article-cover">${coverHTML(post, 'banner')}</div>
+            <div class="article-cover" data-tilt data-tilt-strength="1.5">${coverHTML(post, 'banner')}</div>
           </div>
 
           <div class="container article-layout">
@@ -2593,6 +3082,14 @@
               <nav class="toc-nav" aria-label="文章目录">${tocLinks}</nav>
             </aside>
           </div>
+
+          <button type="button" class="article-dock" id="articleDock" data-back-top aria-label="回到顶部" title="回到顶部">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="article-dock__track" cx="24" cy="24" r="20"></circle>
+              <circle class="article-dock__ring" id="articleDockRing" cx="24" cy="24" r="20"></circle>
+            </svg>
+            <span class="article-dock__pct" id="articleDockPct">0%</span>
+          </button>
 
           <section class="container related">
             <div class="related__head">
@@ -3374,6 +3871,258 @@
         revealVisible();
       }
 
+      /* =========================================================
+         Interactive enhancements
+         ========================================================= */
+      function prefersReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function canUseTilt() {
+        if (prefersReducedMotion()) return false;
+        return window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 760;
+      }
+
+      function initTilt() {
+        if (!canUseTilt()) return;
+        $$('[data-tilt]').forEach((el) => {
+          if (el.dataset.tiltBound === '1') return;
+          el.dataset.tiltBound = '1';
+          let raf = 0;
+          let lastEvent = null;
+          const reset = () => {
+            if (raf) {
+              cancelAnimationFrame(raf);
+              raf = 0;
+            }
+            el.classList.remove('is-tilting');
+            ['--tilt-x', '--tilt-y', '--glare-x', '--glare-y', '--glare-o', '--par-x', '--par-y'].forEach((name) => el.style.removeProperty(name));
+          };
+          el.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'touch') return;
+            el.classList.add('is-tilting');
+          });
+          el.addEventListener('pointermove', (event) => {
+            if (event.pointerType === 'touch') return;
+            lastEvent = event;
+            if (raf) return;
+            raf = requestAnimationFrame(() => {
+              raf = 0;
+              if (!lastEvent || !el.isConnected || !canUseTilt()) return;
+              const rect = el.getBoundingClientRect();
+              if (!rect.width || !rect.height) return;
+              const nx = Math.max(-1, Math.min(1, ((lastEvent.clientX - rect.left) / rect.width - 0.5) * 2));
+              const ny = Math.max(-1, Math.min(1, ((lastEvent.clientY - rect.top) / rect.height - 0.5) * 2));
+              const strength = Number(el.dataset.tiltStrength || 2.4);
+              el.classList.add('is-tilting');
+              el.style.setProperty('--tilt-x', `${(-ny * strength).toFixed(2)}deg`);
+              el.style.setProperty('--tilt-y', `${(nx * strength).toFixed(2)}deg`);
+              el.style.setProperty('--glare-x', `${((nx * 0.5 + 0.5) * 100).toFixed(1)}%`);
+              el.style.setProperty('--glare-y', `${((ny * 0.5 + 0.5) * 100).toFixed(1)}%`);
+              el.style.setProperty('--glare-o', '1');
+              el.style.setProperty('--par-x', `${(nx * 10).toFixed(1)}px`);
+              el.style.setProperty('--par-y', `${(ny * 8).toFixed(1)}px`);
+            });
+          });
+          el.addEventListener('pointerleave', reset);
+          el.addEventListener('pointercancel', reset);
+        });
+      }
+
+      function initHeroAmbient() {
+        const hero = $('.hero');
+        const ambient = hero ? $('.hero-ambient', hero) : null;
+        if (!hero || !ambient) return;
+        if (state.heroRaf) {
+          cancelAnimationFrame(state.heroRaf);
+          state.heroRaf = null;
+        }
+        const initialRect = hero.getBoundingClientRect();
+        const homePoint = () => ({ x: Math.max(initialRect.width * 0.76, 520), y: Math.max(initialRect.height * 0.36, 240) });
+        let target = homePoint();
+        let current = { ...target };
+        const apply = () => {
+          ambient.style.setProperty('--ax', `${current.x.toFixed(1)}px`);
+          ambient.style.setProperty('--ay', `${current.y.toFixed(1)}px`);
+        };
+        apply();
+        if (!canUseTilt()) return;
+        let running = false;
+        const tick = () => {
+          if (!ambient.isConnected) {
+            state.heroRaf = null;
+            return;
+          }
+          current.x += (target.x - current.x) * 0.085;
+          current.y += (target.y - current.y) * 0.085;
+          apply();
+          if (Math.abs(target.x - current.x) > 0.4 || Math.abs(target.y - current.y) > 0.4) {
+            state.heroRaf = requestAnimationFrame(tick);
+          } else {
+            current = { ...target };
+            apply();
+            running = false;
+            state.heroRaf = null;
+          }
+        };
+        const wake = () => {
+          if (running) return;
+          running = true;
+          state.heroRaf = requestAnimationFrame(tick);
+        };
+        hero.addEventListener('pointermove', (event) => {
+          const rect = hero.getBoundingClientRect();
+          target = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+          wake();
+        });
+        hero.addEventListener('pointerleave', () => {
+          const rect = hero.getBoundingClientRect();
+          target = { x: Math.max(rect.width * 0.76, 520), y: Math.max(rect.height * 0.36, 240) };
+          wake();
+        });
+      }
+
+      function updateClock() {
+        const clocks = $$('[data-clock]');
+        if (!clocks.length) return;
+        let time = '';
+        try {
+          time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date());
+        } catch (error) {
+          time = new Date().toTimeString().slice(0, 8);
+        }
+        clocks.forEach((clock) => {
+          clock.textContent = `QINGDAO · 36°N · ${time}`;
+        });
+      }
+
+      function initCounters() {
+        if (prefersReducedMotion()) return;
+        $$('[data-countup]').forEach((el) => {
+          const target = Number(el.dataset.countup);
+          if (!Number.isFinite(target)) return;
+          const started = performance.now();
+          const duration = 760;
+          const step = (now) => {
+            if (!el.isConnected) return;
+            const t = Math.min(1, (now - started) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = pad2(Math.round(target * eased));
+            if (t < 1) requestAnimationFrame(step);
+            else el.textContent = pad2(target);
+          };
+          el.textContent = pad2(0);
+          requestAnimationFrame(step);
+        });
+      }
+
+      function setSignalActive(slug) {
+        const panel = $('[data-signal-panel]');
+        if (!panel) return;
+        const post = allPosts().find((item) => item.slug === slug) || allPosts().find((item) => item.slug === panel.dataset.defaultSlug);
+        if (!post) return;
+        panel.dataset.activeSlug = post.slug;
+        $$('.signal-node', panel).forEach((el) => el.classList.toggle('is-hot', el.dataset.signalPost === post.slug));
+        $$('.signal-edge', panel).forEach((el) => {
+          const centerMatch = el.classList.contains('is-center') && el.dataset.cat === post.category;
+          el.classList.toggle('is-hot', el.dataset.slug === post.slug || centerMatch);
+        });
+        $$('.signal-hub', panel).forEach((el) => el.classList.toggle('is-hot', el.dataset.cat === post.category));
+        const title = $('#signalReadoutTitle', panel);
+        if (title) title.textContent = post.title;
+        const excerpt = $('#signalReadoutExcerpt', panel);
+        if (excerpt) excerpt.textContent = post.excerpt || '';
+        const meta = $('#signalReadoutMeta', panel);
+        if (meta) meta.textContent = `${post.category} · ${formatCardDate(post.date)} · ${post.readTime} MIN READ`;
+        const link = $('#signalReadoutLink', panel);
+        if (link) {
+          link.setAttribute('href', articleHref(post));
+          link.setAttribute('aria-label', `阅读《${post.title}》`);
+        }
+        const dot = $('.signal-readout__dot', panel);
+        if (dot) dot.className = `signal-readout__dot is-${signalClass(post.category)}`;
+      }
+
+      function applySignalFilter(category) {
+        const panel = $('[data-signal-panel]');
+        if (!panel) return;
+        const filter = category || '全部';
+        panel.dataset.signalFilter = filter;
+        $$('[data-signal-filter]', panel).forEach((button) => {
+          const active = button.dataset.signalFilter === filter;
+          button.classList.toggle('is-active', active);
+          button.setAttribute('aria-pressed', String(active));
+        });
+        $$('.signal-node, .signal-edge, .signal-hub', panel).forEach((el) => {
+          el.classList.toggle('is-dim', filter !== '全部' && el.dataset.cat !== filter);
+        });
+        let targetSlug = panel.dataset.allDefault || '';
+        if (filter !== '全部') {
+          const first = allPosts().find((post) => post.category === filter);
+          if (first) targetSlug = first.slug;
+        }
+        panel.dataset.defaultSlug = targetSlug;
+        panel.dataset.hoverSlug = '';
+        setSignalActive(targetSlug);
+      }
+
+      function initSignalMap() {
+        const panel = $('[data-signal-panel]');
+        if (!panel) return;
+        applySignalFilter(panel.dataset.signalFilter || '全部');
+        panel.addEventListener('pointermove', (event) => {
+          const node = event.target && event.target.closest ? event.target.closest('.signal-node') : null;
+          if (node) {
+            const slug = node.dataset.signalPost;
+            if (panel.dataset.hoverSlug !== slug) {
+              panel.dataset.hoverSlug = slug;
+              setSignalActive(slug);
+            }
+          } else if (panel.dataset.hoverSlug) {
+            panel.dataset.hoverSlug = '';
+            setSignalActive(panel.dataset.defaultSlug);
+          }
+          if (canUseTilt()) {
+            const rect = panel.getBoundingClientRect();
+            panel.style.setProperty('--sx', `${(((event.clientX - rect.left) / rect.width) * 100).toFixed(1)}%`);
+            panel.style.setProperty('--sy', `${(((event.clientY - rect.top) / rect.height) * 100).toFixed(1)}%`);
+          }
+        });
+        panel.addEventListener('pointerleave', () => {
+          panel.dataset.hoverSlug = '';
+          setSignalActive(panel.dataset.defaultSlug);
+          if (canUseTilt()) {
+            panel.style.setProperty('--sx', '76%');
+            panel.style.setProperty('--sy', '18%');
+          }
+        });
+        panel.addEventListener('focusin', (event) => {
+          const node = event.target && event.target.closest ? event.target.closest('.signal-node') : null;
+          if (node) setSignalActive(node.dataset.signalPost);
+        });
+        panel.addEventListener('focusout', (event) => {
+          const node = event.target && event.target.closest ? event.target.closest('.signal-node') : null;
+          if (node) setSignalActive(panel.dataset.defaultSlug);
+        });
+      }
+
+      function playPageWipe() {
+        const wipe = $('#pageWipe');
+        if (!wipe || prefersReducedMotion()) return;
+        wipe.classList.remove('is-active');
+        void wipe.offsetWidth;
+        wipe.classList.add('is-active');
+        clearTimeout(state.wipeTimer);
+        state.wipeTimer = setTimeout(() => wipe.classList.remove('is-active'), 1020);
+      }
+
+      function initPageEnhancements() {
+        initTilt();
+        initHeroAmbient();
+        initSignalMap();
+        initCounters();
+      }
+
       function updateReadingProgress() {
         if (!state.route.path.startsWith('/article/')) return;
         const body = $('.article-body');
@@ -3384,6 +4133,16 @@
         const passed = -rect.top + window.innerHeight * 0.28;
         const progress = total > 0 ? Math.max(0, Math.min(1, passed / total)) : 1;
         bar.style.width = `${(progress * 100).toFixed(1)}%`;
+
+        const dock = $('#articleDock');
+        if (dock) {
+          dock.classList.toggle('is-visible', progress > 0.05);
+          const ring = $('#articleDockRing', dock);
+          if (ring) ring.style.strokeDashoffset = (125.66 * (1 - progress)).toFixed(2);
+          const pct = $('#articleDockPct', dock);
+          if (pct) pct.textContent = `${Math.round(progress * 100)}%`;
+          dock.setAttribute('aria-label', `当前阅读进度 ${Math.round(progress * 100)}%，回到顶部`);
+        }
 
         const headings = $$('.article-body h2[id], .article-body h3[id]');
         if (!headings.length) return;
@@ -3483,6 +4242,9 @@
         }
 
         app.innerHTML = html;
+        $$('body > #articleDock').forEach((dock) => dock.remove());
+        const articleDock = app.querySelector('#articleDock');
+        if (articleDock) document.body.appendChild(articleDock);
         document.body.classList.toggle('is-article', isArticle);
         setMeta(title, description);
         updateNav();
@@ -3497,10 +4259,12 @@
           if (bar) bar.style.width = '0%';
           updateReadingProgress();
         }
+        initPageEnhancements();
         onScroll();
       }
 
       function onHashChange() {
+        playPageWipe();
         state.route = parseHash();
         syncStateFromRoute(state.route);
         closeSearch();
@@ -3631,7 +4395,7 @@
 
           const backTop = target.closest('[data-back-top]');
           if (backTop) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
             return;
           }
 
@@ -3639,6 +4403,12 @@
           if (filterCategory) {
             state.articleFilter.category = filterCategory.dataset.filterCategory;
             applyArticleFilters();
+            return;
+          }
+
+          const signalFilter = target.closest('[data-signal-filter]');
+          if (signalFilter) {
+            applySignalFilter(signalFilter.dataset.signalFilter);
             return;
           }
 
@@ -3782,6 +4552,8 @@
         const year = $('#footerYear');
         if (year) year.textContent = String(new Date().getFullYear());
         bindEvents();
+        updateClock();
+        setInterval(updateClock, 1000);
         renderRoute();
       }
 
